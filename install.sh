@@ -90,7 +90,11 @@ mkdir -p "$BIN_DIR" "$DESKTOP_DIR"
 
 cat > "$BIN_DIR/$APP_NAME" <<EOF
 #!/usr/bin/env bash
-exec "$VENV_DIR/bin/python3" "$INSTALL_DIR/app.py" "\$@"
+# Registra siempre la salida en arranque.log (ademas de mostrarla si se
+# ejecuta desde una terminal), para poder diagnosticar fallos al abrir
+# la app desde el menu de aplicaciones, donde no se ve ninguna terminal.
+mkdir -p "$CONFIG_DIR"
+exec "$VENV_DIR/bin/python3" "$INSTALL_DIR/app.py" "\$@" 2>&1 | tee -a "$CONFIG_DIR/arranque.log"
 EOF
 chmod +x "$BIN_DIR/$APP_NAME"
 
@@ -129,7 +133,7 @@ echo " La proximas veces puedes abrirla desde el menu de"
 echo " aplicaciones de Linux, buscando 'Organizador de Descargas'."
 echo "=========================================================="
 
-nohup "$BIN_DIR/$APP_NAME" >"$CONFIG_DIR/arranque.log" 2>&1 &
+nohup "$BIN_DIR/$APP_NAME" >/dev/null 2>&1 &
 disown
 
 echo

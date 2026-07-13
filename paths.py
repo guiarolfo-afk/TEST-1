@@ -31,6 +31,10 @@ def state_file() -> Path:
     return config_dir() / "state.json"
 
 
+def arranque_log_file() -> Path:
+    return config_dir() / "arranque.log"
+
+
 def app_install_dir() -> Path:
     return home() / ".local" / "share" / APP_NAME
 

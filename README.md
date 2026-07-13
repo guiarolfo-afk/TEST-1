@@ -140,6 +140,41 @@ Si un archivo termino en la carpeta que no era:
 - Las subcarpetas que crea la propia app (`fotos/`, `documentos/`, etc.) no
   se vigilan como si fueran descargas nuevas.
 
+## La app no abre despues de instalar
+
+Si la instalacion termino con "¡Instalacion completa!" pero no ves ninguna
+ventana ni icono en la bandeja:
+
+1. Abre una Terminal y ejecuta:
+
+   ```bash
+   cat ~/.config/downloads-organizer/arranque.log
+   ```
+
+   Ahi queda registrado cada intento de arranque. Si ves un error (por
+   ejemplo, algo relacionado con `AppIndicator`, `Gtk` o un modulo de
+   Python que falta), ese es el motivo real.
+
+2. Si el archivo termina en la linea `Entrando en el bucle de la bandeja
+   (icon.run)` sin ningun error despues, la app **si esta corriendo** en
+   segundo plano (sigue organizando tus descargas), pero Chrome OS no esta
+   mostrando el icono de la bandeja. Esto pasa si el contenedor Linux no
+   tiene soporte de `AppIndicator` activo. Comprueba con:
+
+   ```bash
+   ps aux | grep app.py
+   ```
+
+   Si aparece el proceso, esta activo aunque no lo veas. Puedes cerrarlo con
+   `kill <PID>` si necesitas reiniciarlo.
+
+3. Prueba a ejecutar la app directamente desde la Terminal (sin pasar por
+   el menu de aplicaciones) para ver el error al instante:
+
+   ```bash
+   downloads-organizer
+   ```
+
 ## Preguntas frecuentes
 
 **¿Necesito estar conectado a internet?**
