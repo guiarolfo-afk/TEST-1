@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Organizador de Descargas
+GenericName=Organizador de archivos
+Comment=Organiza automaticamente los archivos de tu carpeta de Descargas
+Exec=__EXEC__
+Icon=folder-download
+Terminal=false
+Categories=Utility;FileTools;
+X-GNOME-Autostart-enabled=true
+NoDisplay=false

@@ -1,0 +1,12 @@
+# Correcciones manuales del usuario.
+# Cada regla se compara ANTES de clasificar por extension.
+# "patron" es una expresion regular (sin distinguir mayusculas) que se busca
+# en el nombre original del archivo.
+#
+# Ejemplo:
+# correcciones:
+#   - extension: "srt"
+#     patron: "netflix"
+#     carpeta_destino: "subtitulos"
+
+correcciones: []

@@ -1,0 +1,96 @@
+# Configuracion de Organizador de Descargas
+# Puedes editar este archivo libremente. Los cambios se recargan solos.
+
+carpeta_vigilada: "/mnt/chromeos/MyFiles/Downloads/"
+
+# Segundos que un archivo debe permanecer con el mismo tamano antes de moverlo
+tiempo_estabilidad: 20
+
+# Segundos entre relecturas de config.yaml y corrections.yaml
+recarga_config: 5
+
+categorias:
+  capturas:
+    extensiones: [jpg, jpeg, png]
+    carpeta: "capturas"
+    renombrar: "captura"
+    patrones_nombre:
+      - "^screenshot"
+      - "^captura"
+      - "^captura de pantalla"
+    prioridad: 100
+
+  fotos:
+    extensiones: [jpg, jpeg, png, heic, heif, webp, tiff, tif]
+    carpeta: "fotos"
+    renombrar: "fecha_exif"
+    prioridad: 20
+
+  clips-video:
+    extensiones: [mp4, mov, avi, mkv, webm, m4v]
+    carpeta: "clips-video"
+    renombrar: "fecha"
+    prioridad: 20
+
+  audio:
+    extensiones: [mp3, wav, m4a, flac, ogg]
+    carpeta: "audio"
+    renombrar: "fecha"
+    prioridad: 20
+
+  software:
+    extensiones: [exe, dmg, msi, pkg, deb, appimage, AppImage]
+    carpeta: "software"
+    renombrar: "producto"
+    prioridad: 20
+
+  datos:
+    extensiones: [csv, tsv, xlsx, xls, json, parquet]
+    carpeta: "datos"
+    renombrar: "tema_datos"
+    prioridad: 20
+
+  documentos:
+    extensiones: [pdf, docx, doc, odt, epub, pptx]
+    carpeta: "documentos"
+    renombrar: "contenido_documento"
+    prioridad: 20
+
+  disenos:
+    extensiones: [psd, ai, fig, sketch, xd]
+    carpeta: "disenos"
+    renombrar: "fecha"
+    prioridad: 20
+
+  proyectos:
+    extensiones: [prproj, aep, blend, c4d, zprj]
+    carpeta: "proyectos"
+    renombrar: "fecha"
+    prioridad: 20
+
+  comprimidos:
+    extensiones: [zip, rar, "7z", tar, gz, tgz]
+    carpeta: "comprimidos"
+    renombrar: "limpiar"
+    prioridad: 20
+
+# Patrones de nombre de archivo que se ignoran por completo (regex, sin distinguir mayusculas)
+ignorar_patrones:
+  - "^\\."
+  - "^_"
+
+# Carpetas creadas por la propia app: nunca se vigilan como origen de archivos nuevos
+carpetas_reservadas:
+  - "fotos"
+  - "clips-video"
+  - "audio"
+  - "software"
+  - "datos"
+  - "documentos"
+  - "capturas"
+  - "disenos"
+  - "proyectos"
+  - "comprimidos"
+  - "otros"
+  - "_errores"
+  - "_duplicados"
