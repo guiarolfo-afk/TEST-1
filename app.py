@@ -2,6 +2,8 @@
 """Punto de entrada: Organizador de Descargas para Chrome OS Flex / Linux."""
 
 import sys
+import time
+import traceback
 
 import paths
 
@@ -27,9 +29,28 @@ def main():
     organizador = Organizador(config_manager)
     organizador.iniciar()
 
-    from tray_app import TrayApp
-    tray = TrayApp(organizador)
-    tray.ejecutar()
+    try:
+        from tray_app import TrayApp
+        tray = TrayApp(organizador)
+        tray.ejecutar()
+    except Exception:
+        detalle = traceback.format_exc()
+        organizador.log(
+            "AVISO: no se pudo mostrar el icono en la bandeja del sistema. "
+            "La organizacion de archivos sigue funcionando en segundo plano.\n" + detalle
+        )
+        print(
+            "\nAVISO: no se pudo mostrar el icono en la bandeja del sistema "
+            "(revisa _organizer.log para ver el detalle tecnico).\n"
+            "La app SIGUE organizando tus archivos en segundo plano.\n"
+            "Deja esta ventana de la Terminal abierta, o cierra la app con Ctrl+C.\n"
+        )
+        try:
+            while True:
+                time.sleep(3600)
+        except KeyboardInterrupt:
+            organizador.detener()
+            raise
 
 
 if __name__ == "__main__":
