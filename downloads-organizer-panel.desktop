@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Organizador de Descargas - Panel de control
+GenericName=Panel de control del organizador
+Comment=Ver estado, pausar, ver el log o detener el Organizador de Descargas
+Exec=__EXEC__
+Icon=folder-download
+Terminal=false
+Categories=Utility;FileTools;
+NoDisplay=false

@@ -1,6 +1,7 @@
 """Vigilancia de la carpeta de descargas y organizacion automatica de archivos."""
 
 import hashlib
+import json
 import queue
 import shutil
 import threading
@@ -37,17 +38,33 @@ class Organizador:
         self._observer: Optional[Observer] = None
         self._hilo_trabajador: Optional[threading.Thread] = None
         self._hilo_reescaneo: Optional[threading.Thread] = None
+        self._hilo_control: Optional[threading.Thread] = None
 
     # ---------------- control ----------------
+    # No hay icono de bandeja en Chrome OS Flex (Crostini no soporta el
+    # protocolo de systray), asi que pausar/reanudar se controla con un
+    # archivo bandera que puede tocar cualquier proceso (p. ej. el panel
+    # de control abierto desde el menu de aplicaciones).
 
     def pausar(self):
         self._pausado.set()
+        try:
+            paths.pausa_flag_file().touch()
+        except OSError:
+            pass
 
     def reanudar(self):
         self._pausado.clear()
+        try:
+            paths.pausa_flag_file().unlink(missing_ok=True)
+        except OSError:
+            pass
 
     def esta_pausado(self) -> bool:
         return self._pausado.is_set()
+
+    def debe_salir(self) -> bool:
+        return self._detener.is_set()
 
     def estado(self) -> dict:
         return {
@@ -60,6 +77,9 @@ class Organizador:
         carpeta = self.cm.carpeta_vigilada
         carpeta.mkdir(parents=True, exist_ok=True)
 
+        if paths.pausa_flag_file().exists():
+            self._pausado.set()
+
         self._hilo_trabajador = threading.Thread(target=self._bucle_trabajador, daemon=True)
         self._hilo_trabajador.start()
 
@@ -71,6 +91,9 @@ class Organizador:
         self._hilo_reescaneo = threading.Thread(target=self._bucle_reescaneo, daemon=True)
         self._hilo_reescaneo.start()
 
+        self._hilo_control = threading.Thread(target=self._bucle_control, daemon=True)
+        self._hilo_control.start()
+
         self._escanear_carpeta()
         self.log(f"Organizador iniciado. Vigilando: {carpeta}")
 
@@ -80,6 +103,34 @@ class Organizador:
             self._observer.stop()
             self._observer.join(timeout=5)
         self.log("Organizador detenido.")
+
+    def _bucle_control(self):
+        """Sincroniza el estado con archivos en disco para que un panel de
+        control externo (sin icono de bandeja) pueda pausar/reanudar, pedir
+        que la app se detenga, y leer el estado actual sin acceso directo a
+        este proceso."""
+        while not self._detener.is_set():
+            if paths.detener_flag_file().exists():
+                try:
+                    paths.detener_flag_file().unlink(missing_ok=True)
+                except OSError:
+                    pass
+                self.detener()
+                break
+
+            flag_activo = paths.pausa_flag_file().exists()
+            if flag_activo and not self._pausado.is_set():
+                self._pausado.set()
+            elif not flag_activo and self._pausado.is_set():
+                self._pausado.clear()
+
+            try:
+                with open(paths.state_file(), "w", encoding="utf-8") as f:
+                    json.dump(self.estado(), f)
+            except OSError:
+                pass
+
+            time.sleep(2)
 
     # ---------------- logging ----------------
 

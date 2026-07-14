@@ -31,6 +31,14 @@ def state_file() -> Path:
     return config_dir() / "state.json"
 
 
+def pausa_flag_file() -> Path:
+    return config_dir() / "pausado.flag"
+
+
+def detener_flag_file() -> Path:
+    return config_dir() / "detener.flag"
+
+
 def app_install_dir() -> Path:
     return home() / ".local" / "share" / APP_NAME
 

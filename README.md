@@ -3,8 +3,15 @@
 Organiza automaticamente los archivos que descargas en tu Chromebook: fotos,
 videos, audio, documentos, software, datos, capturas de pantalla, disenos,
 proyectos y comprimidos, cada uno en su propia subcarpeta y con un nombre
-claro. Funciona en segundo plano con un icono discreto en la bandeja del
-sistema. No necesita internet ni permisos de administrador.
+claro. Funciona en segundo plano sin ventanas molestas; se controla desde un
+Panel de control que abres cuando lo necesitas. No necesita internet ni
+permisos de administrador.
+
+> **Nota:** Chrome OS no soporta iconos de bandeja del sistema para apps de
+> Linux (es una limitacion de la plataforma, no de esta app), asi que en vez
+> de un icono junto al reloj, esta app se controla con una ventana normal
+> llamada "Panel de control" que abres solo cuando quieres ver el estado,
+> pausarla o revisar el log.
 
 ## ¿Que hace exactamente?
 
@@ -36,32 +43,38 @@ sistema. No necesita internet ni permisos de administrador.
 5. Al terminar, se abrira una ventana de bienvenida. Elige la carpeta que
    quieres que se organice (por defecto, la de Descargas de Chrome OS) y
    pulsa "Empezar a organizar".
-6. La ventana se cerrara y aparecera un icono en la bandeja del sistema
-   (junto al reloj, abajo a la derecha). ¡Ya esta funcionando!
+6. La ventana se cerrara y la app quedara organizando tus archivos en
+   segundo plano (sin ninguna ventana visible). ¡Ya esta funcionando!
 
 A partir de ahora, cada archivo que descargues desde Chrome se organizara
 solo en la carpeta correspondiente.
 
-## El icono de la bandeja
+## El Panel de control
 
-Haz click derecho sobre el icono para ver estas opciones:
+Como la app corre sin ventana, para verla en accion abre **"Organizador de
+Descargas - Panel de control"** desde el menu de aplicaciones de Linux (o
+escribe `downloads-organizer-panel` en la Terminal). Ahi encontraras:
 
-- **Estado**: te dice si esta activo o en pausa, y cuantos archivos hay
-  pendientes de organizar.
-- **Abrir carpeta**: abre la carpeta vigilada en el gestor de archivos.
-- **Configurar...**: abre la ventana para cambiar la carpeta vigilada, el
-  tiempo de espera, o editar la configuracion avanzada.
-- **Ver log**: abre el archivo `_organizer.log` para ver todo lo que se ha
-  movido y por que.
+- **Estado**: te dice si esta activo o en pausa, la carpeta vigilada, y
+  cuantos archivos hay pendientes de organizar.
 - **Pausar / Reanudar**: detiene o reactiva la organizacion automatica sin
   cerrar la app.
-- **Iniciar con el sistema**: activa o desactiva que la app se abra sola cada
-  vez que enciendes el entorno Linux.
-- **Salir**: cierra la app por completo.
+- **Abrir carpeta**: abre la carpeta vigilada en el gestor de archivos.
+- **Ver log**: abre el archivo `_organizer.log` para ver todo lo que se ha
+  movido y por que.
+- **Configurar...**: abre la ventana para cambiar la carpeta vigilada, el
+  tiempo de espera, o editar la configuracion avanzada.
+- **Detener la app**: apaga por completo la organizacion en segundo plano.
+
+Puedes cerrar la ventana del Panel de control en cualquier momento: la
+organizacion en segundo plano sigue funcionando igual, la ventana solo
+sirve para consultarla y controlarla.
 
 ## Volver a abrir la app
 
-Si cerraste la app, puedes volver a abrirla de dos formas:
+Si detuviste la app (boton "Detener la app" del panel, o cerraste la
+Terminal donde la lanzaste manualmente), puedes volver a abrirla de dos
+formas:
 
 - Desde el **menu de aplicaciones de Linux** (icono de "Linux" en el cajon de
   apps de Chrome OS), buscando "Organizador de Descargas".
@@ -69,15 +82,14 @@ Si cerraste la app, puedes volver a abrirla de dos formas:
 
 ## Activar el inicio automatico
 
-Durante la instalacion se te pregunta si quieres que la app arranque sola.
-Si prefieres decidirlo despues:
+Durante la instalacion se te pregunta si quieres que la app arranque sola
+cada vez que inicies el entorno Linux de tu Chromebook. Si prefieres
+activarlo o desactivarlo despues, edita manualmente el acceso directo en
+`~/.config/autostart/downloads-organizer.desktop` (copialo ahi para
+activarlo, o borralo para desactivarlo) — puedes hacerlo con la app
+"Archivos" → "Archivos de Linux" → `.config/autostart`.
 
-1. Abre la app (menu de aplicaciones o `downloads-organizer` en la Terminal).
-2. Haz click derecho en el icono de la bandeja.
-3. Selecciona **"Iniciar con el sistema"**.
-
-Con esto, la app se abrira sola cada vez que inicies el entorno Linux de tu
-Chromebook. Si ademas quieres que Linux arranque solo al encender el
+Si ademas quieres que el propio entorno Linux arranque solo al encender el
 Chromebook, ve a **Configuracion de Chrome OS → Linux (Beta) → Activar
 "Iniciar Linux al iniciar sesion"**.
 
@@ -150,13 +162,19 @@ Solo la primera vez, para instalar unos paquetes del sistema durante la
 instalacion (`sudo apt-get install`). El uso diario no requiere nada especial.
 
 **¿Puedo vigilar otra carpeta que no sea Descargas?**
-Si. Desde "Configurar..." en el icono de la bandeja, o editando
+Si. Desde "Configurar..." en el Panel de control, o editando
 `carpeta_vigilada` en `config.yaml`.
+
+**¿Por que no hay un icono junto al reloj como en Windows o Mac?**
+Porque Chrome OS no soporta ese tipo de icono para apps de Linux. Es una
+limitacion de la plataforma. El Panel de control cumple la misma funcion:
+lo abres cuando quieres ver que esta pasando.
 
 **¿Donde se instala todo?**
 
 - La aplicacion: `~/.local/share/downloads-organizer/`
 - El programa para abrirla desde la Terminal: `~/.local/bin/downloads-organizer`
+- El panel de control desde la Terminal: `~/.local/bin/downloads-organizer-panel`
 - La configuracion: `~/.config/downloads-organizer/config.yaml`
 - Las correcciones manuales: `~/.config/downloads-organizer/corrections.yaml`
 - El registro de actividad: `_organizer.log`, dentro de la propia carpeta
@@ -166,22 +184,22 @@ Si. Desde "Configurar..." en el icono de la bandeja, o editando
 
 ```
 downloads-organizer/
-├── app.py                 # Punto de entrada
-├── watcher.py              # Vigilancia de la carpeta y organizacion
-├── classifier.py           # Clasificacion por extension/contenido/correcciones
-├── renamer.py               # Reglas de renombrado (kebab-case, fechas, etc.)
-├── tray_app.py              # Icono en la bandeja del sistema
-├── config_ui.py             # Ventanas de configuracion (Tkinter)
-├── paths.py                 # Rutas de instalacion/configuracion
+├── app.py                          # Punto de entrada (corre en segundo plano, sin ventana)
+├── watcher.py                      # Vigilancia de la carpeta y organizacion
+├── classifier.py                   # Clasificacion por extension/contenido/correcciones
+├── renamer.py                      # Reglas de renombrado (kebab-case, fechas, etc.)
+├── config_ui.py                    # Panel de control y ventanas de configuracion (Tkinter)
+├── paths.py                        # Rutas de instalacion/configuracion
 ├── detectors/
-│   ├── image.py             # Fecha EXIF de fotos
-│   ├── executable.py        # Nombre real de instaladores (.exe, .deb)
-│   ├── document.py          # Titulo de PDFs/DOCX/EPUB
-│   └── data.py               # Tema de archivos de datos (CSV/JSON/Excel)
-├── install.sh                # Instalador
-├── instalar-organizador.sh   # Alias amigable de install.sh
-├── config_default.yaml        # Configuracion por defecto
-├── corrections_default.yaml   # Correcciones por defecto (vacio)
-├── requirements.txt            # Dependencias de Python
-└── downloads-organizer.desktop # Acceso directo / autostart
+│   ├── image.py                    # Fecha EXIF de fotos
+│   ├── executable.py               # Nombre real de instaladores (.exe, .deb)
+│   ├── document.py                 # Titulo de PDFs/DOCX/EPUB
+│   └── data.py                     # Tema de archivos de datos (CSV/JSON/Excel)
+├── install.sh                      # Instalador
+├── instalar-organizador.sh         # Alias amigable de install.sh
+├── config_default.yaml             # Configuracion por defecto
+├── corrections_default.yaml        # Correcciones por defecto (vacio)
+├── requirements.txt                # Dependencias de Python
+├── downloads-organizer.desktop        # Acceso directo / autostart (app en segundo plano)
+└── downloads-organizer-panel.desktop  # Acceso directo al Panel de control
 ```

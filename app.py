@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""Punto de entrada: Organizador de Descargas para Chrome OS Flex / Linux."""
+"""Punto de entrada: Organizador de Descargas para Chrome OS Flex / Linux.
+
+Chrome OS (Crostini) no soporta iconos de bandeja del sistema para apps
+Linux, asi que esta app corre en segundo plano sin ventana. El control
+(estado, pausar, ver log, detener) se hace desde el Panel de control
+(config_ui.py), abrible en cualquier momento desde el menu de aplicaciones.
+"""
 
 import sys
 import time
-import traceback
 
 import paths
 
@@ -30,27 +35,10 @@ def main():
     organizador.iniciar()
 
     try:
-        from tray_app import TrayApp
-        tray = TrayApp(organizador)
-        tray.ejecutar()
-    except Exception:
-        detalle = traceback.format_exc()
-        organizador.log(
-            "AVISO: no se pudo mostrar el icono en la bandeja del sistema. "
-            "La organizacion de archivos sigue funcionando en segundo plano.\n" + detalle
-        )
-        print(
-            "\nAVISO: no se pudo mostrar el icono en la bandeja del sistema "
-            "(revisa _organizer.log para ver el detalle tecnico).\n"
-            "La app SIGUE organizando tus archivos en segundo plano.\n"
-            "Deja esta ventana de la Terminal abierta, o cierra la app con Ctrl+C.\n"
-        )
-        try:
-            while True:
-                time.sleep(3600)
-        except KeyboardInterrupt:
-            organizador.detener()
-            raise
+        while not organizador.debe_salir():
+            time.sleep(2)
+    except KeyboardInterrupt:
+        organizador.detener()
 
 
 if __name__ == "__main__":

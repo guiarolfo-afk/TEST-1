@@ -33,27 +33,18 @@ PAQUETES_BASE=(
   python3-venv
   python3-pip
   python3-tk
-  python3-gi
-  python3-gi-cairo
-  gir1.2-gtk-3.0
   libmagic1
   libjpeg-dev
   zlib1g-dev
 )
 sudo apt-get install -y "${PAQUETES_BASE[@]}"
 
-# El paquete de AppIndicator cambia de nombre segun la version de Debian/Ubuntu.
-if sudo apt-get install -y gir1.2-ayatanaappindicator3-0.1 2>/dev/null; then
-  echo "  -> Usando libayatana-appindicator"
-elif sudo apt-get install -y gir1.2-appindicator3-0.1 2>/dev/null; then
-  echo "  -> Usando libappindicator3"
-else
-  echo "  AVISO: no se pudo instalar el paquete de AppIndicator."
-  echo "  El icono en la bandeja podria no verse. pystray usara un modo alternativo."
-fi
+# Nota: Chrome OS Flex (Crostini) no soporta iconos de bandeja del sistema
+# para apps Linux, asi que esta app no usa GTK ni AppIndicator. El control
+# se hace con una ventana normal (Tkinter), que si funciona bien.
 
 # ---------------------------------------------------------------
-# 2. Entorno virtual Python (con acceso a paquetes del sistema para GTK)
+# 2. Entorno virtual Python
 # ---------------------------------------------------------------
 echo
 echo "[2/7] Creando entorno virtual de Python..."
@@ -73,8 +64,9 @@ echo "[3/7] Instalando dependencias de Python (esto puede tardar unos minutos)..
 # ---------------------------------------------------------------
 echo
 echo "[4/7] Copiando la aplicacion a $INSTALL_DIR ..."
-for archivo in app.py watcher.py classifier.py renamer.py tray_app.py config_ui.py paths.py \
-               config_default.yaml corrections_default.yaml downloads-organizer.desktop; do
+for archivo in app.py watcher.py classifier.py renamer.py config_ui.py paths.py \
+               config_default.yaml corrections_default.yaml \
+               downloads-organizer.desktop downloads-organizer-panel.desktop; do
   cp "$SOURCE_DIR/$archivo" "$INSTALL_DIR/"
 done
 cp -r "$SOURCE_DIR/detectors" "$INSTALL_DIR/"
@@ -82,10 +74,10 @@ cp -r "$SOURCE_DIR/detectors" "$INSTALL_DIR/"
 mkdir -p "$CONFIG_DIR"
 
 # ---------------------------------------------------------------
-# 5. Lanzador y acceso directo del menu de aplicaciones
+# 5. Lanzadores y accesos directos del menu de aplicaciones
 # ---------------------------------------------------------------
 echo
-echo "[5/7] Creando el acceso directo en el menu de aplicaciones..."
+echo "[5/7] Creando los accesos directos en el menu de aplicaciones..."
 mkdir -p "$BIN_DIR" "$DESKTOP_DIR"
 
 cat > "$BIN_DIR/$APP_NAME" <<EOF
@@ -94,9 +86,19 @@ exec "$VENV_DIR/bin/python3" "$INSTALL_DIR/app.py" "\$@"
 EOF
 chmod +x "$BIN_DIR/$APP_NAME"
 
+cat > "$BIN_DIR/$APP_NAME-panel" <<EOF
+#!/usr/bin/env bash
+exec "$VENV_DIR/bin/python3" "$INSTALL_DIR/config_ui.py" "\$@"
+EOF
+chmod +x "$BIN_DIR/$APP_NAME-panel"
+
 sed "s|__EXEC__|$BIN_DIR/$APP_NAME|g" "$SOURCE_DIR/downloads-organizer.desktop" > "$DESKTOP_DIR/downloads-organizer.desktop"
 chmod +x "$DESKTOP_DIR/downloads-organizer.desktop"
 cp "$DESKTOP_DIR/downloads-organizer.desktop" "$INSTALL_DIR/downloads-organizer.desktop"
+
+sed "s|__EXEC__|$BIN_DIR/$APP_NAME-panel|g" "$SOURCE_DIR/downloads-organizer-panel.desktop" > "$DESKTOP_DIR/downloads-organizer-panel.desktop"
+chmod +x "$DESKTOP_DIR/downloads-organizer-panel.desktop"
+cp "$DESKTOP_DIR/downloads-organizer-panel.desktop" "$INSTALL_DIR/downloads-organizer-panel.desktop"
 
 # ---------------------------------------------------------------
 # 6. Autostart opcional
@@ -108,9 +110,9 @@ respuesta=${respuesta:-S}
 if [[ "$respuesta" =~ ^[Ss]$ ]]; then
   mkdir -p "$AUTOSTART_DIR"
   cp "$DESKTOP_DIR/downloads-organizer.desktop" "$AUTOSTART_DIR/downloads-organizer.desktop"
-  echo "    Inicio automatico activado. (Puedes cambiarlo despues desde el icono de la bandeja)."
+  echo "    Inicio automatico activado. (Puedes cambiarlo despues desde el Panel de control)."
 else
-  echo "    Inicio automatico NO activado. Podras activarlo luego desde el icono de la bandeja."
+  echo "    Inicio automatico NO activado. Podras activarlo luego desde el Panel de control."
 fi
 
 # ---------------------------------------------------------------
@@ -122,15 +124,19 @@ echo
 echo "=========================================================="
 echo " ¡Instalacion completa!"
 echo "=========================================================="
-echo " La app se abrira ahora. Elige la carpeta que quieres"
-echo " organizar y quedara minimizada en la bandeja del sistema."
+echo " Nota: Chrome OS no soporta iconos de bandeja del sistema"
+echo " para apps Linux, asi que esta app corre en segundo plano"
+echo " SIN ventana visible. Para ver el estado, pausarla o"
+echo " detenerla, abre 'Organizador de Descargas - Panel de"
+echo " control' desde el menu de aplicaciones de Linux."
 echo
-echo " La proximas veces puedes abrirla desde el menu de"
-echo " aplicaciones de Linux, buscando 'Organizador de Descargas'."
+echo " Ahora se abrira una ventana de bienvenida para elegir la"
+echo " carpeta a organizar."
 echo "=========================================================="
 
 nohup "$BIN_DIR/$APP_NAME" >"$CONFIG_DIR/arranque.log" 2>&1 &
 disown
 
 echo
-echo "Listo. La app esta en marcha (revisa la bandeja del sistema)."
+echo "Listo. La app esta en marcha en segundo plano."
+echo "Abre el Panel de control desde el menu de aplicaciones para verificarlo."
